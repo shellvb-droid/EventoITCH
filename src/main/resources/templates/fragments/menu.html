@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu</title>
+</head>
+<body>
+
+<!-- cada opcion aparece solo para los tipos de usuario que la pueden abrir (las mismas reglas de DatabaseWebSecurity).
+     De menos a mas opciones: invitado, estudiante, docente, organizador y administrador (ve todo) -->
+<header th:fragment="menu-principal">
+    <!-- pone el tema de colores elegido antes de que se dibuje la pagina -->
+    <script th:src="@{/js/tema.js}"></script>
+
+    <nav class="navbar navbar-expand-xl barra-itch sticky-top">
+        <div class="container-fluid px-3 px-xl-4">
+            <a class="navbar-brand" th:href="@{/}">
+                <img th:src="@{/imagen/logo_itch.png}" alt="ITCH">
+                <span>EventoITCH</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Abrir menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-xl-0">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">Inicio</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/clima/listarclima}">Alertas de clima</a>
+                    </li>
+
+                    <!-- lo de cada participante -->
+                    <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                        <a class="nav-link dropdown-toggle" href="#" id="opcionesMias" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Mi espacio
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="opcionesMias">
+                            <li><a class="dropdown-item" th:href="@{/mi/inscripciones}">Mis inscripciones y QR</a></li>
+                            <!-- el invitado no tiene historial de asistencias -->
+                            <li sec:authorize="hasAnyAuthority('ESTUDIANTE', 'DOCENTE', 'ORGANIZADOR', 'ADMINISTRADOR')">
+                                <a class="dropdown-item" th:href="@{/mi/asistencias}">Mis asistencias</a></li>
+                            <li><a class="dropdown-item" th:href="@{/mi/constancias}">Mis constancias</a></li>
+                            <li sec:authorize="hasAnyAuthority('DOCENTE', 'ORGANIZADOR', 'ADMINISTRADOR')">
+                                <a class="dropdown-item" th:href="@{/asistencia/estudiantes}">Asistencia de alumnos</a></li>
+                            <li sec:authorize="hasAnyAuthority('ESTUDIANTE', 'DOCENTE')"><hr class="dropdown-divider"></li>
+                            <li sec:authorize="hasAnyAuthority('ESTUDIANTE', 'DOCENTE')">
+                                <a class="dropdown-item" th:href="@{/solicitudorganizador/solicitar}">Quiero ser organizador</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- organizador (sus eventos) y administrador (todos) -->
+                    <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('ORGANIZADOR', 'ADMINISTRADOR')">
+                        <a class="nav-link dropdown-toggle" href="#" id="opcionesEvento" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Eventos
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="opcionesEvento">
+                            <li><a class="dropdown-item" th:href="@{/evento/listarevento}">Lista de eventos</a></li>
+                            <li><a class="dropdown-item" th:href="@{/evento/creareventos}">Nuevo evento</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" th:href="@{/agenda/listaragenda}">Agenda</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('ORGANIZADOR', 'ADMINISTRADOR')">
+                        <a class="nav-link dropdown-toggle" href="#" id="opcionesParticipante" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Participantes
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="opcionesParticipante">
+                            <li><a class="dropdown-item" th:href="@{/inscripcion/listarinscripcion}">Inscripciones</a></li>
+                            <li><a class="dropdown-item" th:href="@{/inscripcion/solicitudes}">Solicitudes de inscripción</a></li>
+                            <li><a class="dropdown-item" th:href="@{/inscripcion/listaespera}">Lista de espera</a></li>
+                            <li><a class="dropdown-item" th:href="@{/participante/listarparticipante}">Participantes</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" th:href="@{/asistencia/listarasistencia}">Asistencia</a></li>
+                            <li><a class="dropdown-item" th:href="@{/asistencia/registrarasistencia}">Registrar con código QR</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('ORGANIZADOR', 'ADMINISTRADOR')">
+                        <a class="nav-link dropdown-toggle" href="#" id="opcionesReporte" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Reportes
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="opcionesReporte">
+                            <li><a class="dropdown-item" th:href="@{/reporte/listarreporte}">Reportes</a></li>
+                            <li><a class="dropdown-item" th:href="@{/constancia/listarconstancia}">Constancias</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- solo el administrador -->
+                    <li class="nav-item dropdown" sec:authorize="hasAuthority('ADMINISTRADOR')">
+                        <a class="nav-link dropdown-toggle" href="#" id="opcionesAdmin" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Administración
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="opcionesAdmin">
+                            <li><a class="dropdown-item" th:href="@{/usuario/listarusuario}">Usuarios y roles</a></li>
+                            <li><a class="dropdown-item" th:href="@{/solicitudorganizador/listar}">Solicitudes de organizador</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" th:href="@{/categoria/listarcategoria}">Categorías</a></li>
+                            <li><a class="dropdown-item" th:href="@{/espacio/listarespacio}">Espacios</a></li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <div class="acciones d-flex align-items-center flex-wrap gap-2">
+                    <!-- tema de colores (lo pueden cambiar todos, con o sin sesion) -->
+                    <div class="dropdown">
+                        <button class="boton-icono" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                title="Tema de colores" aria-label="Tema de colores">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 16V5a7 7 0 0 1 0 14z"/>
+                            </svg>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><h6 class="dropdown-header">Tema</h6></li>
+                            <li><a class="dropdown-item" href="#" data-tema="auto">Automático (según el sistema)</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" data-tema="light">Claro</a></li>
+                            <li><a class="dropdown-item" href="#" data-tema="light-medium-contrast">Claro, contraste medio</a></li>
+                            <li><a class="dropdown-item" href="#" data-tema="light-high-contrast">Claro, alto contraste</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" data-tema="dark">Oscuro</a></li>
+                            <li><a class="dropdown-item" href="#" data-tema="dark-medium-contrast">Oscuro, contraste medio</a></li>
+                            <li><a class="dropdown-item" href="#" data-tema="dark-high-contrast">Oscuro, alto contraste</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- sin sesion -->
+                    <th:block sec:authorize="isAnonymous()">
+                        <a class="btn btn-outline-primary btn-sm" th:href="@{/login}">Iniciar sesión</a>
+                        <a class="btn btn-primary btn-sm" th:href="@{/registro}">Registrarse</a>
+                    </th:block>
+
+                    <!-- con sesion: avisos sin leer y menu de la cuenta -->
+                    <th:block sec:authorize="isAuthenticated()">
+                        <a class="boton-icono" th:href="@{/notificacion/listarnotificacion}" title="Notificaciones" aria-label="Notificaciones">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
+                            </svg>
+                            <span th:if="${notificacionesSinLeer != null and notificacionesSinLeer > 0}" class="contador"
+                                  th:text="${notificacionesSinLeer > 99 ? '99+' : notificacionesSinLeer}"></span>
+                        </a>
+
+                        <div class="dropdown" th:if="${usuarioSesion != null}">
+                            <a class="chip-usuario dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img th:src="@{/logos/{f}(f=${usuarioSesion.fotografia != null ? usuarioSesion.fotografia : 'noImagen.jpg'})}"
+                                     class="foto-menu" alt="Foto">
+                                <span class="nombre" th:text="${usuarioSesion.nombre}"></span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li class="encabezado-usuario">
+                                    <div class="fw-semibold" th:text="${usuarioSesion.nombre + ' ' + usuarioSesion.apellidos}"></div>
+                                    <span class="rol" th:text="${usuarioSesion.tipoUsuario.nombre}"></span>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" th:href="@{/cuenta/micuenta}">Mi cuenta</a></li>
+                                <li><a class="dropdown-item" th:href="@{/notificacion/listarnotificacion}">Notificaciones</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form th:action="@{/logout}" method="post">
+                                        <button type="submit" class="dropdown-item salir">Cerrar sesión</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                        <!-- por si la sesion no trae los datos del usuario -->
+                        <form th:if="${usuarioSesion == null}" th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Salir</button>
+                        </form>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

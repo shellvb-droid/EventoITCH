@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Fragmento con los resultados de un reporte: tarjetas con los totales, la grafica y la tabla.
+     Lo usan la pagina del buscador (listarReporte) y la de un reporte guardado (verReporte) -->
+<div th:fragment="resultado(reporte)">
+
+    <h4 th:text="${reporte.tipoReporte.titulo}"></h4>
+    <p class="text-muted" th:text="${reporte.parametrosFiltro}"></p>
+
+    <!-- Totales -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="card text-bg-primary h-100"><div class="card-body">
+                <div class="fs-2 fw-bold" th:text="${reporte.personasDistintas}"></div>
+                <div>Personas distintas que asistieron</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card text-bg-warning h-100"><div class="card-body">
+                <div class="fs-2 fw-bold" th:text="${reporte.totalAsistencias}"></div>
+                <div>Asistencias registradas (una por persona por día)</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card text-bg-secondary h-100"><div class="card-body">
+                <div class="fs-2 fw-bold" th:text="${reporte.totalInscritos}"></div>
+                <div>Inscritos</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card text-bg-success h-100"><div class="card-body">
+                <div class="fs-2 fw-bold" th:text="${reporte.totalConstancias}"></div>
+                <div>Constancias generadas</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(reporte.detalles)}" class="alert alert-info">
+        No hay eventos con esos filtros en ese rango de fechas.
+    </div>
+
+    <div th:unless="${#lists.isEmpty(reporte.detalles)}">
+        <!-- Grafica de barras (Chart.js dibuja en el canvas) -->
+        <div class="card mb-3">
+            <div class="card-header"><strong>Gráfica</strong></div>
+            <div class="card-body">
+                <canvas id="grafica" height="100"></canvas>
+            </div>
+        </div>
+
+        <!-- Tabla con un renglon por evento, categoria, estado o tipo de usuario, y el total al final -->
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered align-middle">
+                <thead class="table-dark">
+                <tr>
+                    <th th:text="${reporte.tipoReporte.columna}"></th>
+                    <th th:if="${reporte.conDescripcion}">Fechas y organizador</th>
+                    <th th:if="${reporte.conEventos}" class="text-end">Eventos</th>
+                    <th class="text-end">Inscritos</th>
+                    <th class="text-end">Personas que asistieron</th>
+                    <th class="text-end">Asistencias registradas</th>
+                    <th class="text-end">Constancias</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="tmpDetalle : ${reporte.detalles}">
+                    <td th:text="${tmpDetalle.nombre}"></td>
+                    <td th:if="${reporte.conDescripcion}" th:text="${tmpDetalle.descripcion}"></td>
+                    <td th:if="${reporte.conEventos}" class="text-end" th:text="${tmpDetalle.eventos}"></td>
+                    <td class="text-end" th:text="${tmpDetalle.inscritos}"></td>
+                    <td class="text-end" th:text="${tmpDetalle.personas}"></td>
+                    <td class="text-end" th:text="${tmpDetalle.asistencias}"></td>
+                    <td class="text-end" th:text="${tmpDetalle.constancias}"></td>
+                </tr>
+                </tbody>
+                <tfoot class="fw-bold">
+                <tr>
+                    <td>TOTAL</td>
+                    <td th:if="${reporte.conDescripcion}"></td>
+                    <td th:if="${reporte.conEventos}" class="text-end" th:text="${reporte.totalEventos}"></td>
+                    <td class="text-end" th:text="${reporte.totalInscritos}"></td>
+                    <td class="text-end" th:text="${reporte.totalPersonas}"></td>
+                    <td class="text-end" th:text="${reporte.totalAsistencias}"></td>
+                    <td class="text-end" th:text="${reporte.totalConstancias}"></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+        <p class="form-text">
+            "Personas que asistieron" son las que fueron al menos un día entre las dos fechas. En el TOTAL, una persona
+            que fue a dos eventos cuenta dos veces; por eso arriba también sale cuántas personas distintas asistieron.
+            Los registros que el administrador cambió a "no asistió" no se cuentan.
+        </p>
+
+        <!-- Chart.js: libreria para dibujar graficas en el navegador (guardada en static/js) -->
+        <script th:src="@{/js/chart.umd.min.js}"></script>
+        <!-- th:inline="javascript" deja que Thymeleaf escriba las listas del reporte como arreglos de JavaScript -->
+        <script th:inline="javascript">
+            const etiquetas = /*[[${reporte.etiquetas}]]*/ [];
+            const graficaDeEventos = /*[[${reporte.graficaDeEventos}]]*/ false;
+            // colores del tema elegido (tema.js); si no estan, se usan unos fijos
+            const color = (nombre, otro) => (window.colorTema && window.colorTema(nombre)) || otro;
+            let series;
+            if (graficaDeEventos) {
+                series = [
+                    {label: 'Eventos', data: /*[[${reporte.listaEventos}]]*/ [], backgroundColor: color('primary', '#415e91')}
+                ];
+            } else {
+                series = [
+                    {label: 'Personas que asistieron', data: /*[[${reporte.listaPersonas}]]*/ [], backgroundColor: color('primary', '#415e91')},
+                    {label: 'Asistencias registradas', data: /*[[${reporte.listaAsistencias}]]*/ [], backgroundColor: color('tertiary', '#705574')}
+                ];
+            }
+            // textos y lineas de la grafica con los colores del tema
+            const opciones = () => {
+                const texto = color('on-surface-variant', '#44474e');
+                const lineas = color('outline-variant', '#c4c6d0');
+                return {
+                    plugins: {legend: {labels: {color: texto}}},
+                    scales: {
+                        x: {ticks: {color: texto}, grid: {color: lineas}},
+                        y: {beginAtZero: true, ticks: {precision: 0, color: texto}, grid: {color: lineas}}
+                    }
+                };
+            };
+            // Grafica de barras: una barra (o dos) por cada renglon de la tabla
+            const grafica = new Chart(document.getElementById('grafica'), {
+                type: 'bar',
+                data: {labels: etiquetas, datasets: series},
+                options: opciones()
+            });
+            // si cambian el tema, la grafica toma los colores nuevos
+            document.addEventListener('temacambiado', () => {
+                grafica.data.datasets[0].backgroundColor = color('primary', '#415e91');
+                if (grafica.data.datasets[1]) {
+                    grafica.data.datasets[1].backgroundColor = color('tertiary', '#705574');
+                }
+                grafica.options = opciones();
+                grafica.update();
+            });
+        </script>
+    </div>
+</div>
+
+</body>
+</html>

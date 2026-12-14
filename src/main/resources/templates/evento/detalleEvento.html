@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalle de Evento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/estilos.css}" rel="stylesheet">
+</head>
+<body>
+<header th:insert="~{fragments/menu :: menu-principal}"></header>
+
+<div class="container mt-4">
+    <h1>Detalle de Evento</h1>
+
+    <div th:if="${msg != null}" class="alert alert-success" th:text="${msg}"></div>
+    <div th:if="${error != null}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div th:if="${evento != null}" class="row">
+        <!-- Tarjeta (card) de Bootstrap con todos los datos del evento -->
+        <div class="col-lg-5">
+            <div class="card mt-3">
+                <!-- imagen del evento (si no tiene, la foto del lugar donde se hace) -->
+                <img th:src="@{/logos/{img}(img=${evento.imagenParaMostrar})}"
+                     class="card-img-top foto-tarjeta">
+                <div class="card-body">
+                    <h4 class="card-title float-none" th:text="${evento.titulo}"></h4>
+                    <p class="card-text" th:text="${evento.descripcion}"></p>
+
+                    <p class="card-text"><strong>ID:</strong> <span th:text="${evento.id}"></span></p>
+                    <p class="card-text"><strong>Estado:</strong> <span th:text="${evento.estado}"></span></p>
+
+                    <p class="card-text"><strong>Categoria:</strong>
+                        <span th:text="${evento.categoria.nombre}"></span>
+                        <input type="color" th:value="${evento.categoria.colorIdentificador}" disabled>
+                    </p>
+
+                    <p class="card-text"><strong>Lugar:</strong>
+                        <span th:text="${evento.espacio.nombre}"></span>
+                        (<span th:text="${evento.espacio.ubicacionFisica}"></span>)
+                    </p>
+
+                    <p class="card-text"><strong>Al aire libre:</strong>
+                        <span th:text="${evento.esAlAireLibre} ? 'Si' : 'No'"></span>
+                    </p>
+
+                    <p class="card-text"><strong>Cupo maximo:</strong>
+                        <span th:text="${evento.cupoMaximo}"></span>
+                        de <span th:text="${evento.espacio.capacidad}"></span> lugares del espacio
+                    </p>
+
+                    <p class="card-text"><strong>Asistencia mínima para la constancia:</strong>
+                        <span th:text="${evento.porcentajeAsistencia + '%'}"></span>
+                        <span th:if="${agenda != null}"
+                              th:text="${'(' + evento.diasMinimos(agenda.totalDias) + ' de ' + agenda.totalDias + ' día(s))'}"></span>
+                    </p>
+
+                    <p class="card-text"><strong>Organizador:</strong>
+                        <span th:text="${evento.organizador.nombre + ' ' + evento.organizador.apellidos}"></span>
+                        (<span th:text="${evento.organizador.email}"></span>)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <!-- horario del evento (agenda) -->
+            <div class="card mt-3">
+                <div class="card-header"><strong>Horario en la Agenda</strong></div>
+                <div class="card-body">
+                    <div th:if="${agenda != null}">
+                        <p class="mb-1"><strong>Fechas:</strong>
+                            del <span th:text="${#temporals.format(agenda.fechaInicio, 'dd/MM/yyyy')}"></span>
+                            al <span th:text="${#temporals.format(agenda.fechaFin, 'dd/MM/yyyy')}"></span>
+                            (<span th:text="${agenda.totalDias}"></span> dia(s))
+                        </p>
+                        <p class="mb-1"><strong>Horario de cada dia:</strong>
+                            <span th:text="${agenda.horaInicio}"></span> a <span th:text="${agenda.horaFin}"></span>
+                        </p>
+                        <p class="mb-2"><strong>Espacio:</strong> <span th:text="${agenda.espacio.nombre}"></span>
+                            (<span th:text="${agenda.estadoDisponibilidad}"></span>)</p>
+                        <a th:href="@{/agenda/editaragenda/{id}(id=${agenda.id}, volver='evento')}" class="btn btn-secondary btn-sm">Editar horario</a>
+                    </div>
+                    <div th:if="${agenda == null}">
+                        <p>Este evento todavia no tiene horario.</p>
+                        <a th:href="@{/agenda/crearagenda(idEvento=${evento.id})}" class="btn btn-success btn-sm">Agregar horario</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- participacion -->
+            <div class="card mt-3">
+                <div class="card-header"><strong>Inscripciones, asistencia y constancias</strong></div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Lugares ocupados:</strong>
+                        <span th:text="${totalInscritos}"></span> de <span th:text="${evento.cupoMaximo}"></span></p>
+                    <p class="mb-1"><strong>En lista de espera:</strong> <span th:text="${totalEspera}"></span></p>
+                    <p class="mb-1"><strong>Constancias generadas:</strong> <span th:text="${totalConstancias}"></span></p>
+                    <p class="mb-3"><strong>Solicitudes por revisar:</strong> <span th:text="${totalSolicitudes}"></span>
+                        <a th:if="${totalSolicitudes > 0}" th:href="@{/inscripcion/inscripcionesevento/{id}(id=${evento.id})}"
+                           class="ms-1">Revisar</a></p>
+
+                    <!-- Solo si el evento todavia recibe inscripciones (con horario, sin empezar, ni cancelado ni finalizado) -->
+                    <a th:if="${aceptaInscripciones}" th:href="@{/inscripcion/crearinscripcion(idEvento=${evento.id})}"
+                       class="btn btn-success mb-1">Inscribir participante</a>
+                    <a th:href="@{/inscripcion/inscripcionesevento/{id}(id=${evento.id})}" class="btn btn-primary mb-1">Ver inscripciones</a>
+                    <a th:href="@{/asistencia/asistenciaevento/{id}(id=${evento.id})}" class="btn btn-info text-white mb-1">Asistencia</a>
+                    <a th:href="@{/qr/evento/{id}(id=${evento.id})}" class="btn btn-dark mb-1">QR del evento</a>
+                    <!-- Solo cuando el evento ya esta FINALIZADO -->
+                    <a th:if="${evento.estado.name() == 'FINALIZADO'}"
+                       th:href="@{/constancia/generarconstancias(idEvento=${evento.id})}" class="btn btn-danger mb-1">Generar constancias</a>
+                    <div th:if="${!aceptaInscripciones}" class="form-text">
+                        Este evento ya no recibe inscripciones (no tiene horario, ya empezó, está cancelado o finalizado).</div>
+                    <div th:if="${evento.estado.name() != 'FINALIZADO'}" class="form-text">
+                        Las constancias se generan cuando el evento termina y se marca como FINALIZADO.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- clima (solo eventos al aire libre) -->
+    <div th:if="${evento != null and evento.esAlAireLibre}" class="card mt-3"
+         th:classappend="${alertaClima} ? 'border-danger'">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <strong>Clima</strong>
+            <a th:href="@{/clima/consultar(idEvento=${evento.id})}" class="btn btn-primary btn-sm">Consultar clima</a>
+        </div>
+        <div class="card-body">
+            <div th:if="${alertaClima}" class="alert alert-danger">Evento en riesgo por condiciones meteorológicas.
+                <a th:href="@{/clima/listarclima}">Decide qué hacer con el evento</a>
+            </div>
+            <div class="table-responsive" th:if="${!#lists.isEmpty(pronostico)}">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-dark"><tr><th>Día</th><th>Condición</th><th>Temperatura</th><th>Lluvia</th><th>Viento</th></tr></thead>
+                    <tbody>
+                    <tr th:each="tmpClima : ${pronostico}" th:classappend="${tmpClima.alertaRiesgo} ? 'table-danger'">
+                        <td th:text="${#temporals.format(tmpClima.fechaPronostico, 'dd/MM/yyyy')}"></td>
+                        <td th:text="${tmpClima.condicionClimatica}"></td>
+                        <td th:text="${tmpClima.temperatura + ' °C'}"></td>
+                        <td th:text="${tmpClima.probabilidadLluvia + '%'}"></td>
+                        <td th:text="${tmpClima.velocidadViento + ' km/h'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p th:if="${#lists.isEmpty(pronostico)}" class="mb-0 text-muted">Todavía no hay pronóstico para este evento.</p>
+        </div>
+    </div>
+
+    <div th:if="${evento == null}" class="alert alert-warning mt-3">
+        No se encontro el evento solicitado.
+    </div>
+
+    <a th:href="@{/evento/listarevento}" class="btn btn-secondary mt-3">Volver</a>
+</div>
+
+<footer th:insert="~{fragments/footer :: pieDePagina}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

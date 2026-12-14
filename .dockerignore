@@ -1,0 +1,11 @@
+# lo que no se manda a docker cuando se construye la imagen de EventoITCH
+target/
+.idea/
+*.iml
+*.log
+.git/
+clima-servicio/
+docker-compose.yml
+.env
+
+

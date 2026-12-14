@@ -1,0 +1,78 @@
+# levanta todo el sistema con un solo comando: docker compose up -d --build
+# son tres contenedores en la misma red: la base de datos, el microservicio de clima y EventoITCH
+# dentro de esa red cada contenedor se busca por su nombre de servicio (mysql, clima-servicio)
+
+services:
+
+  # base de datos MySQL
+  mysql:
+    image: mysql:8.4
+    container_name: eventoitch-mysql
+    environment:
+      # la contrasena sale del archivo .env (si no esta, se usa mosso)
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-mosso}
+      MYSQL_DATABASE: tspproyecto
+    # hora de mexico (-06:00) y texto en utf8mb4 (acentos)
+    command: --default-time-zone=-06:00 --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      # 3307 en la laptop para que no choque con el MySQL que ya tienes instalado en el 3306
+      - "3307:3306"
+    volumes:
+      # aqui se guardan los datos; no se borran aunque se apaguen o se borren los contenedores
+      - datos-mysql:/var/lib/mysql
+      # estos scripts solo se ejecutan la primera vez, cuando el volumen esta vacio
+      # (03 llena el sistema con alumnos, docentes, invitados y eventos del semestre)
+      - ./database-scripts/eventoitch/01_crear_base_de_datos.sql:/docker-entrypoint-initdb.d/01_crear_base_de_datos.sql:ro
+      - ./database-scripts/eventoitch/03_datos_demostracion.sql:/docker-entrypoint-initdb.d/03_datos_demostracion.sql:ro
+    healthcheck:
+      # EventoITCH no arranca hasta que MySQL contesta por la red (no basta con que el contenedor exista)
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_PASSWORD:-mosso}", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  # microservicio de clima (consulta Open-Meteo)
+  clima-servicio:
+    build: ./clima-servicio
+    image: eventoitch/clima-servicio
+    container_name: eventoitch-clima
+    environment:
+      TZ: America/Mexico_City
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+
+  # aplicacion web EventoITCH
+  eventoitch:
+    build: .
+    image: eventoitch/eventoitch
+    container_name: eventoitch-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+      clima-servicio:
+        condition: service_started
+    environment:
+      TZ: America/Mexico_City
+      # estas variables reemplazan lo que dice application.properties sin tener que cambiar el archivo
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/tspproyecto?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-mosso}
+      SPRING_JPA_SHOW_SQL: "false"
+      EVENTOITCH_CLIMA_URL: http://clima-servicio:8082
+      EVENTOITCH_RUTA_IMAGENES: /app/archivos/imagenes/
+      EVENTOITCH_RUTA_PDF: /app/archivos/pdf/
+      # dentro de docker la aplicacion no puede saber la IP de la laptop, por eso se toma del archivo .env
+      EVENTOITCH_URL_BASE: ${URL_QR:-http://localhost:8080}
+    ports:
+      - "8080:8080"
+    volumes:
+      # fotos de espacios y usuarios, y constancias en pdf
+      - archivos-eventoitch:/app/archivos
+    restart: unless-stopped
+
+volumes:
+  datos-mysql:
+  archivos-eventoitch:

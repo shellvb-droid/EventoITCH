@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Codigos QR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/estilos.css}" rel="stylesheet">
+</head>
+<body>
+<header th:insert="~{fragments/menu :: menu-principal}"></header>
+
+<div class="container mt-4">
+    <h1>Códigos QR de acceso</h1>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <p class="mb-1"><strong>Participante:</strong>
+                <span th:text="${inscripcion.estudiante.nombre + ' ' + inscripcion.estudiante.apellidos}"></span>
+                (<span th:text="${inscripcion.estudiante.tipoUsuario.nombre}"></span>)</p>
+            <p class="mb-1"><strong>Evento:</strong> <span th:text="${inscripcion.evento.titulo}"></span>
+                en <span th:text="${inscripcion.evento.espacio.nombre}"></span></p>
+            <p class="mb-0" th:if="${agenda != null}"><strong>Horario:</strong>
+                del <span th:text="${#temporals.format(agenda.fechaInicio, 'dd/MM/yyyy')}"></span> al <span th:text="${#temporals.format(agenda.fechaFin, 'dd/MM/yyyy')}"></span>,
+                de <span th:text="${agenda.horaInicio}"></span> a <span th:text="${agenda.horaFin}"></span></p>
+        </div>
+    </div>
+
+    <div th:if="${inscripcion.estado.name() != 'INSCRITO'}" class="alert alert-warning">
+        Solo las personas INSCRITAS tienen códigos QR. Esta inscripción está
+        <strong th:text="${inscripcion.estado}"></strong>.
+    </div>
+
+    <p th:if="${!#lists.isEmpty(codigos)}" class="text-muted">
+        Hay un código distinto para cada día del evento y cada uno sirve una sola vez.
+        Se escanea en la entrada desde 30 minutos antes de la hora de inicio. También puedes escanear con tu celular
+        el QR del evento que proyecta el organizador.</p>
+
+    <div class="row">
+        <div class="col-sm-6 col-md-4 col-xl-3 mb-3" th:each="tmpCodigo, iterStat : ${codigos}">
+            <!-- border-primary resalta el QR de hoy -->
+            <div class="card h-100 text-center" th:classappend="${tmpCodigo.fechaValida == hoy} ? 'border-primary border-2'">
+                <div class="card-header">
+                    <strong th:text="${'Día ' + iterStat.count}"></strong> -
+                    <span th:text="${#temporals.format(tmpCodigo.fechaValida, 'dd/MM/yyyy')}"></span>
+                    <span th:if="${tmpCodigo.fechaValida == hoy}" class="badge text-bg-primary">Hoy</span>
+                </div>
+                <div class="card-body">
+                    <!-- La imagen viene en Base64: el navegador la dibuja con "data:image/png;base64," -->
+                    <img th:src="${'data:image/png;base64,' + tmpCodigo.qrImagenBase64}" alt="Codigo QR" class="qr-mediano">
+                    <p class="mt-2 mb-1">
+                        <span th:if="${tmpCodigo.fueUsado}" class="badge text-bg-success">Usado (asistencia registrada)</span>
+                        <span th:if="${!tmpCodigo.fueUsado and tmpCodigo.fechaValida.isBefore(hoy)}" class="badge text-bg-secondary">Vencido sin usar</span>
+                        <span th:if="${!tmpCodigo.fueUsado and !tmpCodigo.fechaValida.isBefore(hoy)}" class="badge text-bg-warning">Pendiente</span>
+                    </p>
+                    <!-- El codigo en texto, por si se registra escribiendolo -->
+                    <small class="text-muted text-break" th:text="${tmpCodigo.codigoHash}"></small>
+                </div>
+                <div class="card-footer small">
+                    Vence: <span th:text="${#temporals.format(tmpCodigo.fechaExpiracion, 'dd/MM/yyyy HH:mm')}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botones para regresar: el participante a sus inscripciones; el organizador a las del evento -->
+    <a th:if="${esMia}" th:href="@{/mi/inscripciones}" class="btn btn-secondary">Mis inscripciones</a>
+    <th:block th:unless="${esMia}">
+        <a th:href="@{/participante/panelparticipante/{id}(id=${inscripcion.estudiante.id})}" class="btn btn-secondary">Panel del participante</a>
+        <a th:href="@{/inscripcion/inscripcionesevento/{id}(id=${inscripcion.evento.id})}" class="btn btn-secondary">Inscripciones del evento</a>
+    </th:block>
+</div>
+
+<footer th:insert="~{fragments/footer :: pieDePagina}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

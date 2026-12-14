@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lista-Espera</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/estilos.css}" rel="stylesheet">
+</head>
+<body>
+<header th:insert="~{fragments/menu :: menu-principal}"></header>
+
+<div class="container mt-4">
+    <h1>Lista de espera</h1>
+    <p class="text-muted">Cuando alguien se da de baja, entra el primero de la lista de su evento. Si el evento empieza y no se libero lugar, quedan SIN_CUPO.</p>
+
+    <div th:if="${msg != null}" class="alert alert-success" th:text="${msg}" role="alert"></div>
+    <div th:if="${error != null}" class="alert alert-danger" th:text="${error}" role="alert"></div>
+
+    <div th:if="${#lists.isEmpty(listaEspera)}" class="alert alert-info">No hay nadie en lista de espera.</div>
+
+    <div class="table-responsive" th:unless="${#lists.isEmpty(listaEspera)}">
+        <table class="table table-striped table-bordered table-hover align-middle">
+            <thead class="table-dark">
+            <tr>
+                <th>Evento</th>
+                <th>Cupo</th>
+                <th>Posicion</th>
+                <th>Participante</th>
+                <th>No. control / RFC</th>
+                <th>Tipo</th>
+                <th>Fecha de solicitud</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="tmpInscripcion : ${listaEspera}">
+                <td th:text="${tmpInscripcion.evento.titulo}"></td>
+                <td th:text="${tmpInscripcion.evento.cupoMaximo}"></td>
+                <td th:text="${posiciones.get(tmpInscripcion.id)}"></td>
+                <td th:text="${tmpInscripcion.estudiante.nombre + ' ' + tmpInscripcion.estudiante.apellidos}"></td>
+                <td th:text="${tmpInscripcion.estudiante.numeroControl}"></td>
+                <td th:text="${tmpInscripcion.estudiante.tipoUsuario.nombre}"></td>
+                <td th:text="${#temporals.format(tmpInscripcion.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+                <td>
+                    <a th:href="@{/inscripcion/inscripcionesevento/{id}(id=${tmpInscripcion.evento.id})}"
+                       class="btn btn-sm btn-info text-white">Ver evento</a>
+                    <a th:href="@{/inscripcion/cancelarinscripcion(id=${tmpInscripcion.id})}" class="btn btn-sm btn-danger"
+                       onclick="return confirm('Quitar de la lista de espera?')">Quitar</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer th:insert="~{fragments/footer :: pieDePagina}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

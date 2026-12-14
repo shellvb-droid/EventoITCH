@@ -1,0 +1,813 @@
+/* temas de color (material design): cada archivo define las variables --md-sys-color-*
+   para una clase (.light, .dark, ...). tema.js pone la clase elegida en <html> */
+@import url("temas/light.css");
+@import url("temas/light-mc.css");
+@import url("temas/light-hc.css");
+@import url("temas/dark.css");
+@import url("temas/dark-mc.css");
+@import url("temas/dark-hc.css");
+
+/* atajos para no escribir los nombres largos */
+:root {
+    --c-primario: var(--md-sys-color-primary);
+    --c-sobre-primario: var(--md-sys-color-on-primary);
+    --c-primario-cont: var(--md-sys-color-primary-container);
+    --c-sobre-primario-cont: var(--md-sys-color-on-primary-container);
+    --c-secundario-cont: var(--md-sys-color-secondary-container);
+    --c-sobre-secundario-cont: var(--md-sys-color-on-secondary-container);
+    --c-terciario: var(--md-sys-color-tertiary);
+    --c-terciario-cont: var(--md-sys-color-tertiary-container);
+    --c-sobre-terciario-cont: var(--md-sys-color-on-tertiary-container);
+    --c-error: var(--md-sys-color-error);
+    --c-sobre-error: var(--md-sys-color-on-error);
+    --c-error-cont: var(--md-sys-color-error-container);
+    --c-sobre-error-cont: var(--md-sys-color-on-error-container);
+    --c-fondo: var(--md-sys-color-background);
+    --c-texto: var(--md-sys-color-on-surface);
+    --c-texto-suave: var(--md-sys-color-on-surface-variant);
+    --c-borde: var(--md-sys-color-outline);
+    --c-borde-suave: var(--md-sys-color-outline-variant);
+    --c-sup-0: var(--md-sys-color-surface-container-lowest);
+    --c-sup-1: var(--md-sys-color-surface-container-low);
+    --c-sup-2: var(--md-sys-color-surface-container);
+    --c-sup-3: var(--md-sys-color-surface-container-high);
+    --c-sup-4: var(--md-sys-color-surface-container-highest);
+    --radio: 16px;
+}
+
+/* colores generales de bootstrap tomados del tema */
+:root,
+[data-bs-theme] {
+    --bs-body-bg: var(--c-fondo);
+    --bs-body-color: var(--c-texto);
+    --bs-emphasis-color: var(--c-texto);
+    --bs-secondary-color: var(--c-texto-suave);
+    --bs-tertiary-color: var(--c-texto-suave);
+    --bs-secondary-bg: var(--c-sup-3);
+    --bs-tertiary-bg: var(--c-sup-1);
+    --bs-border-color: var(--c-borde-suave);
+    --bs-border-color-translucent: var(--c-borde-suave);
+    --bs-link-color: var(--c-primario);
+    --bs-link-hover-color: var(--c-primario);
+    --bs-heading-color: var(--c-texto);
+    --bs-border-radius: 12px;
+    --bs-border-radius-lg: var(--radio);
+    --bs-focus-ring-color: color-mix(in srgb, var(--c-primario) 30%, transparent);
+}
+
+body {
+    background-color: var(--c-fondo);
+    color: var(--c-texto);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* el pie de pagina se queda abajo aunque la pagina tenga poco contenido */
+body > footer {
+    margin-top: auto !important;
+}
+
+h1, h2, h3 {
+    color: var(--c-primario);
+}
+
+h1 {
+    font-size: 1.9rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+h4, h5, h6 {
+    color: var(--c-texto);
+}
+
+a {
+    color: var(--c-primario);
+}
+
+.text-muted {
+    color: var(--c-texto-suave) !important;
+}
+
+.text-body {
+    color: var(--c-texto) !important;
+}
+
+::selection {
+    background-color: var(--c-primario-cont);
+    color: var(--c-sobre-primario-cont);
+}
+
+
+/* menu de arriba */
+
+.barra-itch {
+    background-color: var(--c-sup-2);
+    border-bottom: 1px solid var(--c-borde-suave);
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+}
+
+.barra-itch .navbar-brand {
+    color: var(--c-primario);
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.barra-itch .navbar-brand img {
+    width: 34px;
+    height: 34px;
+}
+
+.barra-itch .navbar-nav .nav-link {
+    color: var(--c-texto-suave);
+    font-weight: 500;
+    white-space: nowrap;
+    border-radius: 999px;
+    padding: 0.4rem 0.85rem;
+    margin: 0 0.1rem;
+}
+
+.barra-itch .navbar-nav .nav-link:hover,
+.barra-itch .navbar-nav .nav-link:focus-visible,
+.barra-itch .navbar-nav .nav-link.show {
+    color: var(--c-texto);
+    background-color: var(--c-sup-4);
+}
+
+.barra-itch .navbar-nav .nav-link.active {
+    color: var(--c-sobre-secundario-cont);
+    background-color: var(--c-secundario-cont);
+}
+
+.barra-itch .navbar-toggler {
+    border-color: var(--c-borde-suave);
+    color: var(--c-texto);
+}
+
+.barra-itch .navbar-toggler-icon {
+    filter: none;
+}
+
+[data-bs-theme="dark"] .barra-itch .navbar-toggler-icon {
+    filter: invert(1);
+}
+
+/* botones redondos del lado derecho (tema y notificaciones) */
+.boton-icono {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--c-texto-suave);
+    background: transparent;
+    border: 0;
+    position: relative;
+    text-decoration: none;
+}
+
+.boton-icono:hover,
+.boton-icono:focus-visible,
+.boton-icono.show {
+    background-color: var(--c-sup-4);
+    color: var(--c-texto);
+}
+
+.boton-icono svg {
+    width: 22px;
+    height: 22px;
+}
+
+.boton-icono .contador {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    background-color: var(--c-error);
+    color: var(--c-sobre-error);
+}
+
+/* chip con la foto y el nombre del usuario */
+.chip-usuario {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.2rem 0.75rem 0.2rem 0.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--c-borde-suave);
+    background-color: var(--c-sup-0);
+    color: var(--c-texto);
+    text-decoration: none;
+    font-weight: 500;
+    max-width: 260px;
+}
+
+.chip-usuario:hover,
+.chip-usuario.show {
+    background-color: var(--c-sup-3);
+    color: var(--c-texto);
+}
+
+.chip-usuario .nombre {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.encabezado-usuario {
+    padding: 0.5rem 1rem 0.75rem;
+    min-width: 240px;
+}
+
+.encabezado-usuario .rol {
+    display: inline-block;
+    margin-top: 0.25rem;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    background-color: var(--c-terciario-cont);
+    color: var(--c-sobre-terciario-cont);
+}
+
+.dropdown-item.salir {
+    color: var(--c-error);
+}
+
+/* pantallas de laptop (1200 a 1399 px): opciones un poco mas juntas y solo la foto del usuario */
+@media (min-width: 1200px) {
+    .barra-itch .acciones {
+        flex-wrap: nowrap !important;
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .barra-itch .navbar-nav .nav-link {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.95rem;
+    }
+
+    .barra-itch .navbar-brand span {
+        font-size: 1.1rem;
+    }
+
+    .chip-usuario {
+        padding-right: 0.5rem;
+    }
+
+    .chip-usuario .nombre {
+        display: none;
+    }
+}
+
+/* en celular el menu se abre hacia abajo: un poco de aire entre las secciones */
+@media (max-width: 1199.98px) {
+    .barra-itch .navbar-collapse {
+        padding: 0.5rem 0;
+    }
+
+    .barra-itch .acciones {
+        padding-top: 0.75rem;
+        margin-top: 0.5rem;
+        border-top: 1px solid var(--c-borde-suave);
+    }
+}
+
+/* menus desplegables */
+.dropdown-menu {
+    --bs-dropdown-bg: var(--c-sup-2);
+    --bs-dropdown-color: var(--c-texto);
+    --bs-dropdown-border-color: var(--c-borde-suave);
+    --bs-dropdown-link-color: var(--c-texto);
+    --bs-dropdown-link-hover-color: var(--c-texto);
+    --bs-dropdown-link-hover-bg: var(--c-sup-4);
+    --bs-dropdown-link-active-color: var(--c-sobre-secundario-cont);
+    --bs-dropdown-link-active-bg: var(--c-secundario-cont);
+    --bs-dropdown-divider-bg: var(--c-borde-suave);
+    --bs-dropdown-header-color: var(--c-texto-suave);
+    border-radius: 12px;
+    padding: 0.4rem;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.14);
+}
+
+.dropdown-item {
+    border-radius: 8px;
+    padding: 0.45rem 0.9rem;
+}
+
+.dropdown-item.active::after {
+    content: "\2713";
+    float: right;
+    margin-left: 1rem;
+}
+
+.barra-itch .navbar-nav .dropdown-item.active::after {
+    content: none;
+}
+
+
+/* pie de pagina */
+
+.pie-itch {
+    background-color: var(--c-sup-1);
+    border-top: 1px solid var(--c-borde-suave);
+    color: var(--c-texto-suave);
+    font-size: 0.9rem;
+}
+
+.pie-itch strong {
+    color: var(--c-texto);
+}
+
+
+/* tarjetas */
+
+.card {
+    --bs-card-bg: var(--c-sup-0);
+    --bs-card-color: var(--c-texto);
+    --bs-card-border-color: var(--c-borde-suave);
+    --bs-card-cap-bg: var(--c-sup-2);
+    --bs-card-cap-color: var(--c-texto);
+    --bs-card-border-radius: var(--radio);
+    --bs-card-inner-border-radius: calc(var(--radio) - 1px);
+}
+
+.card.shadow-sm {
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.08) !important;
+}
+
+.card-footer.bg-white {
+    background-color: var(--c-sup-1) !important;
+}
+
+/* tarjetas de eventos en la pagina de inicio */
+.tarjeta-evento {
+    border-top: 4px solid var(--c-terciario);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.tarjeta-evento:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.12) !important;
+}
+
+/* bloque de bienvenida de la pagina de inicio */
+.portada {
+    background: linear-gradient(120deg, var(--c-primario), var(--c-terciario));
+    color: var(--c-sobre-primario);
+    border-radius: 24px;
+}
+
+.portada .text-white,
+.portada h1 {
+    color: var(--c-sobre-primario) !important;
+}
+
+.portada .btn-light {
+    --bs-btn-bg: var(--c-sobre-primario);
+    --bs-btn-color: var(--c-primario);
+    --bs-btn-border-color: var(--c-sobre-primario);
+    --bs-btn-hover-bg: var(--c-primario-cont);
+    --bs-btn-hover-color: var(--c-sobre-primario-cont);
+    --bs-btn-hover-border-color: var(--c-primario-cont);
+    --bs-btn-active-bg: var(--c-primario-cont);
+    --bs-btn-active-color: var(--c-sobre-primario-cont);
+}
+
+.portada .btn-outline-light {
+    --bs-btn-color: var(--c-sobre-primario);
+    --bs-btn-border-color: var(--c-sobre-primario);
+    --bs-btn-hover-bg: var(--c-sobre-primario);
+    --bs-btn-hover-color: var(--c-primario);
+    --bs-btn-hover-border-color: var(--c-sobre-primario);
+    --bs-btn-active-bg: var(--c-sobre-primario);
+    --bs-btn-active-color: var(--c-primario);
+}
+
+
+/* botones: forma de pastilla y colores del tema */
+
+.btn {
+    --bs-btn-border-radius: 999px;
+    --bs-btn-padding-x: 1.1rem;
+    --bs-btn-font-weight: 500;
+}
+
+.btn-sm {
+    --bs-btn-padding-x: 0.8rem;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--c-primario);
+    --bs-btn-color: var(--c-sobre-primario);
+    --bs-btn-border-color: var(--c-primario);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--c-primario) 88%, var(--c-sobre-primario));
+    --bs-btn-hover-color: var(--c-sobre-primario);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-bg: color-mix(in srgb, var(--c-primario) 80%, var(--c-sobre-primario));
+    --bs-btn-active-color: var(--c-sobre-primario);
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-bg: var(--c-sup-4);
+    --bs-btn-disabled-color: var(--c-texto-suave);
+    --bs-btn-disabled-border-color: transparent;
+}
+
+/* botones secundarios: tonales (fondo suave del tema) */
+.btn-secondary {
+    --bs-btn-bg: var(--c-secundario-cont);
+    --bs-btn-color: var(--c-sobre-secundario-cont);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-bg: color-mix(in srgb, var(--c-secundario-cont) 85%, var(--c-sobre-secundario-cont));
+    --bs-btn-hover-color: var(--c-sobre-secundario-cont);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-bg: color-mix(in srgb, var(--c-secundario-cont) 75%, var(--c-sobre-secundario-cont));
+    --bs-btn-active-color: var(--c-sobre-secundario-cont);
+    --bs-btn-active-border-color: transparent;
+}
+
+/* ver detalle, editar, etc. */
+.btn-info,
+.btn.btn-info.text-white {
+    --bs-btn-bg: var(--c-primario-cont);
+    --bs-btn-color: var(--c-sobre-primario-cont);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-bg: color-mix(in srgb, var(--c-primario-cont) 82%, var(--c-sobre-primario-cont));
+    --bs-btn-hover-color: var(--c-sobre-primario-cont);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-bg: color-mix(in srgb, var(--c-primario-cont) 72%, var(--c-sobre-primario-cont));
+    --bs-btn-active-color: var(--c-sobre-primario-cont);
+    --bs-btn-active-border-color: transparent;
+}
+
+.btn.btn-info.text-white {
+    color: var(--c-sobre-primario-cont) !important;
+}
+
+/* QR y botones parecidos */
+.btn-dark {
+    --bs-btn-bg: var(--md-sys-color-inverse-surface);
+    --bs-btn-color: var(--md-sys-color-inverse-on-surface);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-bg: color-mix(in srgb, var(--md-sys-color-inverse-surface) 85%, var(--md-sys-color-inverse-on-surface));
+    --bs-btn-hover-color: var(--md-sys-color-inverse-on-surface);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-bg: color-mix(in srgb, var(--md-sys-color-inverse-surface) 75%, var(--md-sys-color-inverse-on-surface));
+    --bs-btn-active-color: var(--md-sys-color-inverse-on-surface);
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--c-error);
+    --bs-btn-color: var(--c-sobre-error);
+    --bs-btn-border-color: var(--c-error);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--c-error) 86%, var(--c-sobre-error));
+    --bs-btn-hover-color: var(--c-sobre-error);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-bg: color-mix(in srgb, var(--c-error) 76%, var(--c-sobre-error));
+    --bs-btn-active-color: var(--c-sobre-error);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--c-primario);
+    --bs-btn-border-color: var(--c-borde);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--c-primario) 10%, transparent);
+    --bs-btn-hover-color: var(--c-primario);
+    --bs-btn-hover-border-color: var(--c-borde);
+    --bs-btn-active-bg: color-mix(in srgb, var(--c-primario) 18%, transparent);
+    --bs-btn-active-color: var(--c-primario);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--c-texto-suave);
+    --bs-btn-border-color: var(--c-borde);
+    --bs-btn-hover-bg: var(--c-sup-3);
+    --bs-btn-hover-color: var(--c-texto);
+    --bs-btn-hover-border-color: var(--c-borde);
+    --bs-btn-active-bg: var(--c-sup-4);
+    --bs-btn-active-color: var(--c-texto);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--c-error);
+    --bs-btn-border-color: var(--c-borde);
+    --bs-btn-hover-bg: var(--c-error-cont);
+    --bs-btn-hover-color: var(--c-sobre-error-cont);
+    --bs-btn-hover-border-color: var(--c-borde);
+}
+
+.btn-link {
+    --bs-btn-color: var(--c-primario);
+    --bs-btn-hover-color: var(--c-primario);
+}
+
+/* botones de las tablas con un poco de espacio y sin partirse en dos renglones */
+td .btn {
+    margin: 2px 0;
+    white-space: nowrap;
+}
+
+
+/* tablas */
+
+.table {
+    --bs-table-bg: var(--c-sup-0);
+    --bs-table-color: var(--c-texto);
+    --bs-table-border-color: var(--c-borde-suave);
+    --bs-table-striped-bg: var(--c-sup-1);
+    --bs-table-striped-color: var(--c-texto);
+    --bs-table-hover-bg: var(--c-sup-3);
+    --bs-table-hover-color: var(--c-texto);
+    --bs-table-active-bg: var(--c-sup-3);
+    vertical-align: middle;
+}
+
+/* encabezado de las tablas (en las plantillas dice table-dark) */
+.table > thead.table-dark,
+.table > thead.table-dark th {
+    --bs-table-bg: var(--c-primario-cont);
+    --bs-table-color: var(--c-sobre-primario-cont);
+    --bs-table-border-color: var(--c-borde-suave);
+    background-color: var(--c-primario-cont);
+    color: var(--c-sobre-primario-cont);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* esquinas redondeadas en las tablas que estan dentro de table-responsive */
+.table-responsive {
+    border-radius: 12px;
+    border: 1px solid var(--c-borde-suave);
+}
+
+.table-responsive > .table {
+    margin-bottom: 0;
+}
+
+.table-responsive > .table-bordered {
+    border-style: hidden;
+}
+
+
+/* formularios */
+
+.form-control,
+.form-select {
+    background-color: var(--c-sup-0);
+    color: var(--c-texto);
+    border-color: var(--c-borde);
+    border-radius: 10px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--c-sup-0);
+    color: var(--c-texto);
+    border-color: var(--c-primario);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--c-primario) 25%, transparent);
+}
+
+.form-control::placeholder {
+    color: var(--c-texto-suave);
+    opacity: 0.8;
+}
+
+.form-control[readonly].bg-body-secondary,
+.bg-body-secondary {
+    background-color: var(--c-sup-3) !important;
+    color: var(--c-texto-suave);
+}
+
+.form-label {
+    font-weight: 500;
+}
+
+.form-text {
+    color: var(--c-texto-suave);
+}
+
+.form-check-input {
+    background-color: var(--c-sup-0);
+    border-color: var(--c-borde);
+}
+
+.form-check-input:checked {
+    background-color: var(--c-primario);
+    border-color: var(--c-primario);
+}
+
+.form-check-input:focus {
+    border-color: var(--c-primario);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--c-primario) 25%, transparent);
+}
+
+
+/* avisos */
+
+.alert {
+    border-radius: 12px;
+    border: 0;
+}
+
+.alert-danger {
+    --bs-alert-bg: var(--c-error-cont);
+    --bs-alert-color: var(--c-sobre-error-cont);
+    --bs-alert-link-color: var(--c-sobre-error-cont);
+}
+
+.alert-info {
+    --bs-alert-bg: var(--c-secundario-cont);
+    --bs-alert-color: var(--c-sobre-secundario-cont);
+    --bs-alert-link-color: var(--c-sobre-secundario-cont);
+}
+
+.alert-secondary,
+.alert-light {
+    --bs-alert-bg: var(--c-sup-2);
+    --bs-alert-color: var(--c-texto);
+    --bs-alert-border-color: var(--c-borde-suave);
+}
+
+.alert a {
+    color: inherit;
+    font-weight: 600;
+}
+
+.alert-light.border {
+    border: 1px solid var(--c-borde-suave) !important;
+}
+
+
+/* etiquetas (badges) */
+
+.badge {
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0.38em 0.75em;
+}
+
+.text-bg-primary,
+.badge.bg-primary {
+    background-color: var(--c-primario) !important;
+    color: var(--c-sobre-primario) !important;
+}
+
+.text-bg-secondary {
+    background-color: var(--c-secundario-cont) !important;
+    color: var(--c-sobre-secundario-cont) !important;
+}
+
+.text-bg-danger,
+.badge.bg-danger {
+    background-color: var(--c-error) !important;
+    color: var(--c-sobre-error) !important;
+}
+
+.text-bg-light {
+    background-color: var(--c-sup-3) !important;
+    color: var(--c-texto) !important;
+}
+
+/* tarjetas de totales de los reportes */
+.card.text-bg-primary {
+    --bs-card-color: var(--c-sobre-primario);
+}
+
+.card.text-bg-secondary {
+    --bs-card-color: var(--c-sobre-secundario-cont);
+}
+
+
+/* ventanas modales y otros componentes */
+
+.modal-content {
+    --bs-modal-bg: var(--c-sup-2);
+    --bs-modal-color: var(--c-texto);
+    --bs-modal-border-color: var(--c-borde-suave);
+    --bs-modal-header-border-color: var(--c-borde-suave);
+    --bs-modal-footer-border-color: var(--c-borde-suave);
+    border-radius: 24px;
+}
+
+.list-group {
+    --bs-list-group-bg: var(--c-sup-0);
+    --bs-list-group-color: var(--c-texto);
+    --bs-list-group-border-color: var(--c-borde-suave);
+}
+
+.border {
+    border-color: var(--c-borde-suave) !important;
+}
+
+
+/* imagenes y medidas que ya usaban las paginas */
+
+.qr-imagen {
+    max-width: 250px;
+}
+
+.tarjeta-qr {
+    max-width: 500px;
+}
+
+.grafica {
+    max-width: 100%;
+    height: auto;
+}
+
+/* el pdf y los codigos qr siempre llevan fondo blanco para que se lean bien */
+.visor-pdf {
+    width: 100%;
+    height: 650px;
+    border: 1px solid var(--c-borde-suave);
+    border-radius: 12px;
+    background-color: #ffffff;
+}
+
+/* foto del lugar en las tarjetas de eventos */
+.foto-tarjeta {
+    height: 160px;
+    object-fit: cover;
+}
+
+/* foto del usuario en el menu y en las tablas */
+.foto-menu {
+    width: 32px;
+    height: 32px;
+    object-fit: cover;
+    border-radius: 50%;
+    background-color: var(--c-sup-3);
+}
+
+.foto-perfil {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: var(--radio);
+}
+
+/* tamanos de los codigos QR: el del evento se proyecta, los personales se ven en el celular */
+.qr-grande {
+    width: 340px;
+    max-width: 100%;
+}
+
+.qr-mediano {
+    width: 200px;
+    max-width: 100%;
+}
+
+/* correos y textos largos no se salen de las tarjetas en celular */
+.card-text,
+.card-body li {
+    overflow-wrap: anywhere;
+}
+
+/* botones para cambiar de pagina en las listas largas */
+.pagination {
+    --bs-pagination-bg: transparent;
+    --bs-pagination-color: var(--c-texto);
+    --bs-pagination-border-width: 0;
+    --bs-pagination-hover-bg: var(--c-sup-4);
+    --bs-pagination-hover-color: var(--c-texto);
+    --bs-pagination-focus-bg: var(--c-sup-4);
+    --bs-pagination-focus-color: var(--c-texto);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--c-primario) 25%, transparent);
+    --bs-pagination-active-bg: var(--c-secundario-cont);
+    --bs-pagination-active-color: var(--c-sobre-secundario-cont);
+    --bs-pagination-disabled-bg: transparent;
+    --bs-pagination-disabled-color: var(--c-texto-suave);
+    gap: 4px;
+}
+
+.pagination .page-link {
+    border-radius: 999px !important;
+    min-width: 34px;
+    text-align: center;
+    font-weight: 500;
+}
+
+.pagination .page-item.active .page-link {
+    font-weight: 700;
+}
+
+/* vista previa de la imagen actual en el formulario de eventos */
+.imagen-actual {
+    width: 180px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--c-borde-suave);
+}

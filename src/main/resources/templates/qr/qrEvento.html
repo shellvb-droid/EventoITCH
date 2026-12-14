@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QR del evento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/estilos.css}" rel="stylesheet">
+</head>
+<body>
+<header th:insert="~{fragments/menu :: menu-principal}"></header>
+
+<div class="container mt-4">
+    <h1>QR del evento: <span th:text="${evento.titulo}"></span></h1>
+
+    <div th:if="${!hoyHayEvento}" class="alert alert-warning">
+        Hoy (<span th:text="${#temporals.format(hoy, 'dd/MM/yyyy')}"></span>) no es un día del evento, así que no hay código QR.
+        <span th:if="${agenda != null}">El evento es del
+            <span th:text="${#temporals.format(agenda.fechaInicio, 'dd/MM/yyyy')}"></span> al
+            <span th:text="${#temporals.format(agenda.fechaFin, 'dd/MM/yyyy')}"></span>.</span>
+    </div>
+
+    <div th:if="${hoyHayEvento}" class="text-center">
+        <p class="fs-5">Escanea este código con la cámara de tu celular <strong>con tu sesión iniciada</strong>
+            para registrar tu asistencia de hoy.</p>
+        <!-- La imagen viene en Base64: el navegador la dibuja con "data:image/png;base64," -->
+        <img th:src="${'data:image/png;base64,' + imagenQR}" alt="QR del evento" class="border p-2 bg-white qr-grande">
+        <p class="mt-2 mb-1"><strong th:text="${#temporals.format(hoy, 'dd/MM/yyyy')}"></strong>,
+            de <span th:text="${agenda.horaInicio}"></span> a <span th:text="${agenda.horaFin}"></span>
+            (se abre 30 minutos antes)</p>
+        <small class="text-muted">Este código solo sirve hoy. Mañana sale uno nuevo.</small>
+    </div>
+
+    <div class="mt-3">
+        <a th:href="@{/asistencia/asistenciaevento/{id}(id=${evento.id})}" class="btn btn-info text-white">Asistencia del evento</a>
+        <a th:href="@{/evento/detalleevento/{id}(id=${evento.id})}" class="btn btn-secondary">Detalle del evento</a>
+    </div>
+</div>
+
+<footer th:insert="~{fragments/footer :: pieDePagina}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

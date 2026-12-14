@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Asistencia del Evento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/estilos.css}" rel="stylesheet">
+</head>
+<body>
+<header th:insert="~{fragments/menu :: menu-principal}"></header>
+
+<div class="container mt-4">
+    <h1>Asistencia: <span th:text="${evento.titulo}"></span></h1>
+
+    <div th:if="${msg != null}" class="alert alert-success" th:text="${msg}"></div>
+    <div th:if="${error != null}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <p class="mb-1" th:if="${agenda != null}"><strong>Horario:</strong>
+                del <span th:text="${#temporals.format(agenda.fechaInicio, 'dd/MM/yyyy')}"></span> al <span th:text="${#temporals.format(agenda.fechaFin, 'dd/MM/yyyy')}"></span>,
+                de <span th:text="${agenda.horaInicio}"></span> a <span th:text="${agenda.horaFin}"></span>
+                (<span th:text="${agenda.totalDias}"></span> dia(s))</p>
+            <p class="mb-1"><strong>Hoy:</strong>
+                <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy HH:mm')}"></span>
+                <span th:if="${hoyHayEvento}" class="badge text-bg-success">Hay evento</span>
+                <span th:if="${!hoyHayEvento}" class="badge text-bg-secondary">No hay evento</span>
+                <span th:if="${registroAbierto}" class="badge text-bg-primary">Asistencia abierta</span>
+                <span th:if="${hoyHayEvento and !registroAbierto}" class="badge text-bg-warning">Asistencia cerrada en este momento</span>
+            </p>
+            <p class="mb-2 text-muted">La asistencia se abre 30 minutos antes de la hora de inicio y se cierra a la hora de fin
+                (solo el día de hoy). Para la constancia se necesita asistir al menos
+                <strong th:text="${diasMinimos + ' día(s) (' + evento.porcentajeAsistencia + '%)'}"></strong>.</p>
+            <a th:href="@{/qr/evento/{id}(id=${evento.id})}" class="btn btn-dark btn-sm">QR del evento (proyectar)</a>
+            <a th:href="@{/asistencia/registrarasistencia}" class="btn btn-success btn-sm">Registrar con QR personal</a>
+            <a th:href="@{/evento/detalleevento/{id}(id=${evento.id})}" class="btn btn-secondary btn-sm">Detalle del evento</a>
+        </div>
+    </div>
+
+    <!-- registro rapido
+         Se escribe el numero de control (o se lee con un lector de credenciales) y se da Enter.
+         Al volver, autofocus deja el cursor en la caja para el siguiente -->
+    <div th:if="${registroAbierto}" class="card mb-3 border-primary">
+        <div class="card-body">
+            <form th:action="@{/asistencia/marcarpornumero}" method="post" class="d-flex align-items-center">
+                <input type="hidden" name="idEvento" th:value="${evento.id}">
+                <label for="numeroControl" class="me-2 text-nowrap"><strong>Registro rápido:</strong></label>
+                <input type="text" class="form-control me-2" id="numeroControl" name="numeroControl"
+                       placeholder="Número de control o RFC y Enter" autofocus required>
+                <button type="submit" class="btn btn-primary text-nowrap">Registrar</button>
+            </form>
+        </div>
+    </div>
+
+    <h4>Inscritos</h4>
+    <!-- pase de lista
+         Se marcan las casillas de los que llegaron y se registran todos con un solo boton -->
+    <form th:action="@{/asistencia/marcarvarios}" method="post">
+    <input type="hidden" name="idEvento" th:value="${evento.id}">
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+            <thead class="table-dark">
+            <tr>
+                <!-- Casilla para seleccionar a todos los que todavia no tienen asistencia hoy -->
+                <th th:if="${registroAbierto}"><input type="checkbox" class="form-check-input" id="seleccionarTodos"
+                                                      title="Seleccionar todos"></th>
+                <th>Participante</th><th>No. control / RFC</th><th>Días asistidos</th><th>Hoy</th><th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="tmpInscripcion : ${inscritos}">
+                <!-- Solo mientras la asistencia esta abierta, y solo para quien no tiene registro hoy.
+                     Todas las casillas se llaman "ids": el controlador recibe la lista de las marcadas -->
+                <td th:if="${registroAbierto}">
+                    <input th:if="${!vinoHoy.get(tmpInscripcion.id)}" type="checkbox" class="form-check-input casilla"
+                           name="ids" th:value="${tmpInscripcion.id}">
+                </td>
+                <td th:text="${tmpInscripcion.estudiante.nombre + ' ' + tmpInscripcion.estudiante.apellidos}"></td>
+                <td th:text="${tmpInscripcion.estudiante.numeroControl}"></td>
+                <td>
+                    <span th:text="${diasAsistidos.get(tmpInscripcion.id)}"></span> de
+                    <span th:text="${agenda != null ? agenda.totalDias : 0}"></span>
+                    <span th:if="${agenda != null and diasMinimos > 0 and diasAsistidos.get(tmpInscripcion.id) >= diasMinimos}"
+                          class="badge text-bg-success ms-1">Cumple para constancia</span>
+                </td>
+                <td>
+                    <span th:if="${vinoHoy.get(tmpInscripcion.id)}" class="badge text-bg-success">Asistió</span>
+                    <span th:if="${!vinoHoy.get(tmpInscripcion.id)}" class="badge text-bg-light">Sin registro</span>
+                </td>
+                <td>
+                    <a th:href="@{/qr/codigosinscripcion/{id}(id=${tmpInscripcion.id})}" class="btn btn-sm btn-dark">QR</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(inscritos)}"><td colspan="6">No hay inscritos</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <!-- Solo mientras la asistencia esta abierta (30 min antes del inicio hasta la hora de fin) -->
+    <button th:if="${registroAbierto and !#lists.isEmpty(inscritos)}" type="submit" class="btn btn-primary">Registrar asistencia de los seleccionados</button>
+    </form>
+
+    <!-- solo el administrador: dias pasados -->
+    <div class="card mt-4 border-warning" sec:authorize="hasAuthority('ADMINISTRADOR')">
+        <div class="card-header"><strong>Registrar asistencia de un día pasado</strong> (solo administrador)</div>
+        <div class="card-body">
+            <form th:action="@{/asistencia/registrardiapasado}" method="post" class="row g-2 align-items-end">
+                <input type="hidden" name="idEvento" th:value="${evento.id}">
+                <div class="col-md-5">
+                    <label for="numeroPasado" class="form-label">Número de control o RFC</label>
+                    <input type="text" class="form-control" id="numeroPasado" name="numeroControl" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="dia" class="form-label">Día del evento</label>
+                    <select class="form-select" id="dia" name="dia" required>
+                        <option th:each="tmpDia : ${diasPasados}" th:value="${tmpDia}"
+                                th:text="${#temporals.format(tmpDia, 'dd/MM/yyyy')}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-grid">
+                    <button type="submit" class="btn btn-warning" th:disabled="${#lists.isEmpty(diasPasados)}">Registrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <h4 class="mt-4" id="registros">Registros de entrada</h4>
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle">
+            <thead class="table-dark"><tr><th>Participante</th><th>Fecha y hora de entrada</th><th>Método</th><th>Asistió</th>
+                <th sec:authorize="hasAuthority('ADMINISTRADOR')">Acciones (administrador)</th></tr></thead>
+            <tbody>
+            <tr th:each="tmpAsistencia : ${listaAsistencia}">
+                <td th:text="${tmpAsistencia.estudiante.nombre + ' ' + tmpAsistencia.estudiante.apellidos}"></td>
+                <td th:text="${#temporals.format(tmpAsistencia.fechaHoraEntrada, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                <td th:text="${tmpAsistencia.metodoValidacion}"></td>
+                <td>
+                    <span th:if="${tmpAsistencia.asistio}" class="badge text-bg-success">Sí</span>
+                    <span th:if="${!tmpAsistencia.asistio}" class="badge text-bg-secondary">No</span>
+                </td>
+                <!-- Solo el administrador puede cambiar o editar la asistencia -->
+                <td sec:authorize="hasAuthority('ADMINISTRADOR')" class="text-nowrap">
+                    <a th:href="@{/asistencia/cambiarasistio(id=${tmpAsistencia.id}, idEvento=${evento.id})}"
+                       class="btn btn-sm btn-outline-primary" th:text="${tmpAsistencia.asistio} ? 'Marcar No' : 'Marcar Sí'"></a>
+                    <a th:href="@{/asistencia/eliminarasistencia(id=${tmpAsistencia.id}, idEvento=${evento.id})}"
+                       class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar este registro de asistencia?')">Eliminar</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(listaAsistencia)}"><td colspan="5">Todavia no hay registros</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:replace="~{fragments/paginacion :: paginacion(${pagina})}"></div>
+</div>
+
+<footer th:insert="~{fragments/footer :: pieDePagina}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // "Seleccionar todos": marca o desmarca todas las casillas del pase de lista
+    const todos = document.getElementById('seleccionarTodos');
+    if (todos) {
+        todos.addEventListener('change', function () {
+            document.querySelectorAll('.casilla').forEach(casilla => casilla.checked = todos.checked);
+        });
+    }
+</script>
+</body>
+</html>

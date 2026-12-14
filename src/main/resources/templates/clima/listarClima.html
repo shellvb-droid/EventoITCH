@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clima</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/estilos.css}" rel="stylesheet">
+</head>
+<body>
+<header th:insert="~{fragments/menu :: menu-principal}"></header>
+
+<div class="container mt-4">
+    <h1>Clima de los eventos al aire libre</h1>
+
+    <div th:if="${msg != null}" class="alert alert-success" th:text="${msg}"></div>
+    <div th:if="${error != null}" class="alert alert-danger" th:text="${error}"></div>
+
+    <p class="text-muted">El pronóstico lo da el microservicio de clima (que consulta la API Open-Meteo).
+        Se revisa solo una vez al día; hay riesgo si la probabilidad de lluvia llega a 60% o el viento a 40 km/h.
+        El sistema no cancela ningún evento: el organizador decide.</p>
+
+    <div class="card mb-3" th:each="tmpAgenda : ${agendas}" th:with="ev=${tmpAgenda.evento}"
+         th:classappend="${alertas.get(ev.id)} ? 'border-danger'">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <strong th:text="${ev.titulo}"></strong>
+                <span class="ms-2 small" th:text="${#temporals.format(tmpAgenda.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(tmpAgenda.fechaFin, 'dd/MM/yyyy') + ', ' + ev.espacio.nombre}"></span>
+                <span class="badge text-bg-secondary ms-2" th:text="${ev.estado}"></span>
+            </div>
+            <!-- Solo el organizador del evento y el administrador -->
+            <a th:if="${administra.get(ev.id)}" th:href="@{/clima/consultar(idEvento=${ev.id})}" class="btn btn-primary btn-sm">Consultar clima</a>
+        </div>
+        <div class="card-body">
+            <div th:if="${alertas.get(ev.id)}" class="alert alert-danger"><strong>Evento en riesgo por condiciones meteorológicas</strong>
+                <!-- Las 4 opciones del organizador -->
+                <div th:if="${administra.get(ev.id) and ev.estado.name() == 'EN_RIESGO'}" class="mt-2">
+                    <a th:href="@{/clima/decision(idEvento=${ev.id}, opcion='MANTENER')}" class="btn btn-success btn-sm mb-1">Mantener el evento</a>
+                    <a th:href="@{/clima/decision(idEvento=${ev.id}, opcion='UBICACION')}" class="btn btn-warning btn-sm mb-1">Cambiar la ubicación</a>
+                    <a th:href="@{/clima/decision(idEvento=${ev.id}, opcion='REPROGRAMAR')}" class="btn btn-info btn-sm text-white mb-1">Reprogramar</a>
+                    <button type="button" class="btn btn-danger btn-sm mb-1" data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                            data-texto="¿Cancelar el evento? Se avisará a todos los inscritos:"
+                            th:data-url="@{/clima/decision(idEvento=${ev.id}, opcion='CANCELAR')}"
+                            th:data-nombre="${ev.titulo}">Cancelar el evento</button>
+                </div>
+            </div>
+
+            <div class="table-responsive" th:if="${!#lists.isEmpty(pronosticos.get(ev.id))}">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-dark"><tr><th>Día</th><th>Condición</th><th>Temperatura</th><th>Lluvia</th><th>Viento</th><th>Riesgo</th></tr></thead>
+                    <tbody>
+                    <tr th:each="tmpClima : ${pronosticos.get(ev.id)}" th:classappend="${tmpClima.alertaRiesgo} ? 'table-danger'">
+                        <td th:text="${#temporals.format(tmpClima.fechaPronostico, 'dd/MM/yyyy')}"></td>
+                        <td th:text="${tmpClima.condicionClimatica}"></td>
+                        <td th:text="${tmpClima.temperatura + ' °C'}"></td>
+                        <td th:text="${tmpClima.probabilidadLluvia + '%'}"></td>
+                        <td th:text="${tmpClima.velocidadViento + ' km/h'}"></td>
+                        <td th:text="${tmpClima.alertaRiesgo} ? 'Sí' : 'No'"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <small th:if="${!#lists.isEmpty(pronosticos.get(ev.id))}" class="text-muted"
+                   th:text="${'Consultado el ' + #temporals.format(pronosticos.get(ev.id).get(0).fechaConsulta, 'dd/MM/yyyy HH:mm') + ' para ' + pronosticos.get(ev.id).get(0).ciudad}"></small>
+            <p th:if="${#lists.isEmpty(pronosticos.get(ev.id))}" class="mb-0 text-muted">
+                Todavía no hay pronóstico (solo se puede consultar el clima de los próximos 16 días).</p>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(agendas)}" class="alert alert-secondary">No hay eventos al aire libre próximos.</div>
+</div>
+
+<!-- Modal de confirmacion: el boton que lo abre le pasa la URL (data-url) y el nombre (data-nombre) -->
+<div class="modal fade" id="modalConfirmar" tabindex="-1" aria-labelledby="tituloModalConfirmar" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tituloModalConfirmar">Confirmar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <span id="textoConfirmar">¿Estás seguro?</span> <strong id="nombreConfirmar"></strong>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                <a id="btnConfirmar" href="#" class="btn btn-danger">Sí</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:insert="~{fragments/footer :: pieDePagina}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // cuando se abre el modal, se copia la URL, el texto y el nombre del boton que lo abrio
+    document.getElementById('modalConfirmar').addEventListener('show.bs.modal', function (event) {
+        const boton = event.relatedTarget;
+        document.getElementById('btnConfirmar').href = boton.getAttribute('data-url');
+        document.getElementById('nombreConfirmar').textContent = boton.getAttribute('data-nombre');
+        document.getElementById('textoConfirmar').textContent = boton.getAttribute('data-texto') || '¿Estás seguro?';
+    });
+</script>
+</body>
+</html>

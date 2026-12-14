@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Formulario de Evento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/estilos.css}" rel="stylesheet">
+</head>
+<body>
+<header th:insert="~{fragments/menu :: menu-principal}"></header>
+
+<div class="container mt-4">
+    <h1 th:text="${evento.id == null} ? 'Nuevo Evento' : 'Editar Evento'"></h1>
+
+    <div th:if="${error != null}" class="alert alert-danger" th:text="${error}"></div>
+
+    <!-- Aviso si no hay espacios disponibles para elegir -->
+    <div th:if="${#lists.isEmpty(espacios)}" class="alert alert-warning">
+        No hay espacios disponibles. Registra uno o cambia alguno a DISPONIBLE.
+    </div>
+
+    <!-- El mismo formulario sirve para crear y para editar (el id oculto dice cual de los dos es).
+         "al aire libre" no se pide: el servicio lo copia del espacio elegido -->
+    <!-- enctype="multipart/form-data" es obligatorio para poder subir la imagen del evento -->
+    <form th:action="@{/evento/guardarevento}" th:object="${evento}" method="post" enctype="multipart/form-data">
+
+        <!-- al editar, el id viaja oculto: vacio = evento nuevo, con valor = save() hace UPDATE -->
+        <input type="hidden" th:field="*{id}">
+
+        <div class="mb-3">
+            <label for="titulo" class="form-label">Titulo</label>
+            <input type="text" class="form-control" id="titulo" th:field="*{titulo}" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="descripcion" class="form-label">Descripcion</label>
+            <textarea class="form-control" id="descripcion" th:field="*{descripcion}"></textarea>
+        </div>
+
+        <!-- th:field="*{categoria.id}" entra a la categoria del evento y usa su id:
+             manda el id de la categoria y al editar deja seleccionada la que ya tiene el evento -->
+        <div class="mb-3">
+            <label for="categoria" class="form-label">Categoria</label>
+            <select class="form-select" id="categoria" th:field="*{categoria.id}" required>
+                <option value="">-- Seleccione una categoria --</option>
+                <option th:each="tmpCategoria : ${categorias}"
+                        th:value="${tmpCategoria.id}"
+                        th:text="${tmpCategoria.nombre}"></option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="espacio" class="form-label">Espacio (lugar)</label>
+            <select class="form-select" id="espacio" th:field="*{espacio.id}" required>
+                <option value="">-- Seleccione un espacio --</option>
+                <!-- Mostramos la capacidad para que se sepa cuanto cupo se puede poner -->
+                <option th:each="tmpEspacio : ${espacios}"
+                        th:value="${tmpEspacio.id}"
+                        th:text="${tmpEspacio.nombre + ' (capacidad: ' + tmpEspacio.capacidad + ')'}"></option>
+            </select>
+        </div>
+
+        <!-- El organizador crea los eventos a su nombre: su nombre sale fijo y su id viaja oculto.
+             El administrador elige al organizador -->
+        <div class="mb-3" th:if="${usuarioSesion.esTipo('ORGANIZADOR')}">
+            <label for="organizadorTexto" class="form-label">Organizador</label>
+            <input type="text" class="form-control bg-body-secondary" id="organizadorTexto" readonly
+                   th:value="${usuarioSesion.nombre + ' ' + usuarioSesion.apellidos}">
+        </div>
+        <div class="mb-3" th:unless="${usuarioSesion.esTipo('ORGANIZADOR')}">
+            <label for="organizador" class="form-label">Organizador</label>
+            <select class="form-select" id="organizador" th:field="*{organizador.id}" required>
+                <option value="">-- Seleccione un organizador --</option>
+                <option th:each="tmpUsuario : ${organizadores}"
+                        th:value="${tmpUsuario.id}"
+                        th:text="${tmpUsuario.nombre + ' ' + tmpUsuario.apellidos}"></option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="cupoMaximo" class="form-label">Cupo maximo</label>
+            <input type="number" class="form-control" id="cupoMaximo" th:field="*{cupoMaximo}" min="1" required>
+        </div>
+
+        <!-- Lo decide el organizador o el administrador: la asistencia minima para recibir la constancia -->
+        <div class="mb-3">
+            <label for="porcentajeAsistencia" class="form-label">Asistencia mínima para la constancia (%)</label>
+            <input type="number" class="form-control" id="porcentajeAsistencia" th:field="*{porcentajeAsistencia}"
+                   min="1" max="100" required>
+            <div class="form-text">Por ejemplo, con 75% en un evento de 4 días se necesitan 3 días. 100% = todos los días.</div>
+        </div>
+
+        <!-- El estado solo se cambia al editar. Un evento nuevo nace PROGRAMADO -->
+        <div class="mb-3" th:if="${evento.id != null}">
+            <label for="estado" class="form-label">Estado</label>
+            <select class="form-select" id="estado" th:field="*{estado}">
+                <option th:each="tmpEstado : ${estados}"
+                        th:value="${tmpEstado}"
+                        th:text="${tmpEstado}"></option>
+            </select>
+        </div>
+
+        <!-- imagen del evento: opcional; si no tiene, en las tarjetas se ve la foto del espacio -->
+        <div class="mb-3">
+            <label for="archivoImagen" class="form-label">Imagen del evento (opcional)</label>
+            <div class="d-flex flex-column flex-md-row gap-3 align-items-md-start">
+                <img th:if="${evento.id != null}" th:src="@{/logos/{f}(f=${evento.imagenParaMostrar})}"
+                     class="imagen-actual" alt="Imagen actual del evento">
+                <div class="flex-grow-1">
+                    <input type="file" class="form-control" id="archivoImagen" name="archivoImagen" accept="image/*">
+                    <div class="form-text" th:if="${evento.imagen == null}">
+                        Si no subes una imagen, se muestra la foto del espacio donde se hace el evento.
+                    </div>
+                    <div class="form-check mt-2" th:if="${evento.imagen != null}">
+                        <input class="form-check-input" type="checkbox" id="quitarImagen" name="quitarImagen" value="true">
+                        <label class="form-check-label" for="quitarImagen">Quitar la imagen y usar la foto del espacio</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary"
+                th:text="${evento.id == null} ? 'Guardar' : 'Actualizar'">Guardar</button>
+        <a th:href="@{/evento/listarevento}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+
+<footer th:insert="~{fragments/footer :: pieDePagina}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

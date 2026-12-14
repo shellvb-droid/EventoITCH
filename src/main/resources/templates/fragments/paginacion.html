@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Paginacion</title>
+</head>
+<body>
+
+<!-- Botones para cambiar de pagina en las listas largas (25 registros por pagina).
+     Se usa asi:  <div th:replace="~{fragments/paginacion :: paginacion(${pagina})}"></div>
+     "pagina" es un objeto de util/Pagina.java que manda el controlador -->
+<div th:fragment="paginacion(pagina)" th:if="${pagina != null}"
+     class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 my-3">
+    <span class="text-muted small"
+          th:text="${pagina.totalElementos == 0} ? 'Sin registros'
+                   : ${'Mostrando ' + pagina.primero + ' a ' + pagina.ultimo + ' de ' + pagina.totalElementos}"></span>
+
+    <nav th:if="${pagina.totalPaginas > 1}" aria-label="Paginas">
+        <ul class="pagination pagination-sm mb-0 flex-wrap">
+            <li class="page-item" th:classappend="${pagina.primera} ? 'disabled'">
+                <a class="page-link" th:href="${pagina.enlace(pagina.numero - 1)}">Anterior</a>
+            </li>
+            <!-- la primera pagina siempre se ve -->
+            <li class="page-item" th:if="${pagina.numero > 2}">
+                <a class="page-link" th:href="${pagina.enlace(0)}">1</a>
+            </li>
+            <li class="page-item disabled" th:if="${pagina.numero > 3}"><span class="page-link">…</span></li>
+
+            <li class="page-item" th:each="n : ${pagina.numerosVisibles}" th:classappend="${n == pagina.numero} ? 'active'">
+                <a class="page-link" th:href="${pagina.enlace(n)}" th:text="${n + 1}"></a>
+            </li>
+
+            <li class="page-item disabled" th:if="${pagina.numero < pagina.totalPaginas - 4}"><span class="page-link">…</span></li>
+            <!-- y la ultima tambien -->
+            <li class="page-item" th:if="${pagina.numero < pagina.totalPaginas - 3}">
+                <a class="page-link" th:href="${pagina.enlace(pagina.totalPaginas - 1)}" th:text="${pagina.totalPaginas}"></a>
+            </li>
+            <li class="page-item" th:classappend="${pagina.ultima} ? 'disabled'">
+                <a class="page-link" th:href="${pagina.enlace(pagina.numero + 1)}">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+</body>
+</html>
